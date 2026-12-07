@@ -1,0 +1,9 @@
+﻿# El ascensor inteligente — vista previa local
+
+Actividad `ape-ascensor-01`. Para abrirla: `python -m http.server 8765 --bind 127.0.0.1 --directory frontend`, y visitar `/2026/cc7/ape/ascensor/index.html`. La tarjeta del hub solo permite vista previa local. No existe identificacion, entrega ni consulta docente real; la exportacion JSON no es una entrega.
+
+El motor `ascensor.js` es un interprete cerrado que usa arboles de instrucciones y expresiones. Los escenarios inicializan `piso_actual` y `destino`; el segundo es de solo lectura. Cada cambio de posicion se valida en el intervalo 0–5 y permite como maximo un piso. El limite es 5000 operaciones, contando expresiones y evaluaciones; no se utiliza eval ni codigo generado. El resultado registra salidas, trazas, condiciones, uso de estructuras, movimientos y errores. Una salida textual no vacia se comprueba como existencia; no se evalua su significado. La evaluacion humana queda a cargo del docente.
+
+La aplicacion reutiliza Blockly 11.2.2 local, el reproductor, estilos comunes y limpieza especifica de sesiones. Guarda las versiones y pruebas solo en memoria; recargar comienza una sesion nueva. Las etapas comparan la estructura del algoritmo ignorando identificadores de bloques para verificar una misma version en los casos obligatorios. El modo desafio permite datos adicionales, sin afectar el logro principal. Hay limites de 300 instrucciones, 20 niveles de anidacion y 1000 repeticiones por bloque; se indica error cuando se supera un limite.
+
+El editor y la ficha se deben comprobar visualmente antes de uso con estudiantes: las cinco etapas, Blockly, escenarios, el mensaje de avance, la salida, pausa y paso a paso, recarga, y las tres modalidades a 1366x768 y 1280x720 al 100%. Las pruebas de navegador, impresion y accesibilidad completa estan pendientes. Las pruebas de Node no prueban el renderizado ni la interaccion real con Blockly. No se modifico Neon ni se aplicaron migraciones.

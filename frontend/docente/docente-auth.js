@@ -1,4 +1,6 @@
-const DOCENTE_API_BASE = "https://backend-actividades-liceo.vercel.app/api";
+const DOCENTE_API_BASE = ["localhost", "127.0.0.1"].includes(location.hostname)
+  ? "http://127.0.0.1:3000/api"
+  : "https://backend-actividades-liceo.vercel.app/api";
 
 const DOCENTE_TOKEN_KEY = "docente_token";
 const DOCENTE_USUARIO_KEY = "docente_usuario";

@@ -1,0 +1,7 @@
+{
+  "rewrites": [
+    { "source": "/api/ape-disponibilidad", "destination": "/api/ape?ruta=disponibilidad" },
+    { "source": "/api/ape-entregas", "destination": "/api/ape?ruta=entregas" },
+    { "source": "/api/docente-ape", "destination": "/api/ape?ruta=docente" }
+  ]
+}
