@@ -98,6 +98,12 @@ export default async function handler(req, res) {
     evidencia_json,
   } = req.body || {};
 
+  // Las actividades APE requieren habilitación individual y un servicio de
+  // entregas atómico. El circuito heredado solo comprueba el grupo.
+  if (typeof juego_slug === "string" && juego_slug.startsWith("ape-")) {
+    return sendError(res, 403, "Esta actividad requiere el circuito de entregas APE.");
+  }
+
   const estudianteId = normalizarId(estudiante_id);
   const grupoId = normalizarId(grupo_id);
   const inscripcionId = inscripcion_id ? normalizarId(inscripcion_id) : null;

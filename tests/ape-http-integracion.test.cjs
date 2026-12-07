@@ -1,0 +1,38 @@
+'use strict';
+// Exclusivamente contra el servidor efímero conectado a ape-test con datos sintéticos.
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const {randomUUID}=require('node:crypto');
+const sesion=require('../frontend/shared/laboratorios/sesion.js');
+const evidencia=require('../frontend/shared/laboratorios/evidencias.js');
+const base=process.env.APE_TEST_URL;
+test('circuito HTTP con PostgreSQL aislado y datos ficticios', {skip:!base},async()=>{
+  assert.equal(base,'http://127.0.0.1:3000');
+  const pedir=async(path,opts={})=>{const r=await fetch(base+path,opts);return {status:r.status,body:await r.json()};};
+  const login=await pedir('/api/test-sesion');assert.equal(login.status,200);
+  const headers={'Content-Type':'application/json',Authorization:`Bearer ${login.body.token}`};
+  const habilitar=await pedir('/api/docente-ape',{method:'POST',headers,body:JSON.stringify({inscripciones:[3],juegos:[1],accion:'entrega_adicional'})});assert.equal(habilitar.status,200);
+  const trabajo=sesion.crear();trabajo.algoritmo=['FILL_A'];trabajo.respuestas.objetivo_nuevo='Respuesta de prueba';
+  const original=evidencia.exportar(trabajo,'ape-bidones-01'),id=randomUUID();
+  const entrega={entrega_id:id,estudiante_id:3,grupo_id:2,inscripcion_id:3,original};
+  const enviar=body=>pedir('/api/ape-entregas',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const primero=await enviar(entrega);assert.equal(primero.status,200);assert.equal(primero.body.recibo.estado,'recibida');
+  const repetido=await enviar(entrega);assert.equal(repetido.status,200);assert.equal(repetido.body.recibo.estado,'repetida');assert.equal(repetido.body.recibo.numero_entrega,primero.body.recibo.numero_entrega);
+  const alterado=structuredClone(entrega);alterado.original.algoritmo_actual=['FILL_B'];assert.equal((await enviar(alterado)).status,409);
+  const falso={...entrega,entrega_id:randomUUID(),estudiante_id:1,grupo_id:1};assert.equal((await enviar(falso)).status,403);
+  const docentes=await pedir('/api/docente-ape?grupo_id=2',{headers});assert.equal(docentes.status,200);
+  const guardado=docentes.body.entregas.find(x=>x.entrega_id===id);assert.ok(guardado);assert.deepEqual(guardado.contenido.verificado_servidor.resultados.algoritmo_presentado.final,{a:7,b:0});
+  const adicional=()=>pedir('/api/docente-ape',{method:'POST',headers,body:JSON.stringify({inscripciones:[3],juegos:[1],accion:'entrega_adicional'})});
+  assert.equal((await adicional()).status,200);
+  const simultaneas=await Promise.all([enviar({...entrega,entrega_id:randomUUID()}),enviar({...entrega,entrega_id:randomUUID()})]);
+  assert.deepEqual(simultaneas.map(x=>x.status).sort(),[200,403]);
+  assert.equal((await adicional()).status,200);
+  const mismo={...entrega,entrega_id:randomUUID()};const duplicadas=await Promise.all([enviar(mismo),enviar(mismo)]);
+  assert.deepEqual(duplicadas.map(x=>x.body.recibo?.estado).sort(),['recibida','repetida']);
+  assert.equal((await adicional()).status,200);
+  const resuelta=sesion.crear();resuelta.algoritmo=['FILL_B','POUR_B_A','FILL_B','POUR_B_A','EMPTY_A','POUR_B_A','FILL_B','POUR_B_A'];
+  const correcta={...entrega,entrega_id:randomUUID(),original:evidencia.exportar(resuelta,'ape-bidones-01')};
+  assert.equal((await enviar(correcta)).status,200);
+  const consulta=await pedir('/api/docente-ape?grupo_id=2',{headers});
+  assert.equal(consulta.body.entregas.find(x=>x.entrega_id===correcta.entrega_id).contenido.verificado_servidor.resultados.algoritmo_presentado.cumple,true);
+});

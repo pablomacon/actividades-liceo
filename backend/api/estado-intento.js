@@ -17,6 +17,15 @@ export default async function handler(req, res) {
 
   const { juego_slug, estudiante_id, grupo_id } = req.query;
 
+  // La habilitación grupal no habilita por sí sola las actividades APE.
+  // Hasta implementar su consulta individual, permanecerán cerradas aquí.
+  if (typeof juego_slug === "string" && juego_slug.startsWith("ape-")) {
+    return sendJson(res, 200, {
+      puede_jugar: false,
+      motivo: "Esta actividad requiere habilitación individual APE.",
+    });
+  }
+
   const estudianteId = normalizarId(estudiante_id);
   const grupoId = normalizarId(grupo_id);
 

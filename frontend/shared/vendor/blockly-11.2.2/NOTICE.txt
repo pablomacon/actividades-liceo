@@ -1,0 +1,1 @@
+﻿Blockly 11.2.2, Copyright Google LLC and contributors. Licensed under Apache License 2.0; see LICENSE. Source: https://github.com/google/blockly. Files supplied by npm package blockly@11.2.2; no modifications to Blockly files.

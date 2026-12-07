@@ -1,4 +1,6 @@
-const API_BASE_URL = "https://backend-actividades-liceo.vercel.app/api";
+const API_BASE_URL = ["localhost", "127.0.0.1"].includes(location.hostname)
+  ? "http://127.0.0.1:3000/api"
+  : "https://backend-actividades-liceo.vercel.app/api";
 
 /* =========================================================
    ELEMENTOS: RESULTADOS

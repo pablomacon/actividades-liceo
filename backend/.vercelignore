@@ -1,0 +1,7 @@
+.env*
+node_modules/
+.vercel/
+db/sql/
+scripts/
+*.sql
+*.log

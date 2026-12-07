@@ -79,6 +79,28 @@ const actividadesBloques = [
   },
 ];
 
+const actividadesAPE = [{
+  slug: "ape-bidones-01",
+  titulo: "El desafío de los bidones",
+  descripcion: "Construí y probá una lista de acciones para resolver el desafío de los bidones.",
+  url: "2026/cc7/ape/bidones/index.html",
+}, {
+  slug: "ape-robot-01",
+  titulo: "El robot recolector",
+  descripcion: "Construí y probá algoritmos para un robot que recorre distintos caminos.",
+  url: "2026/cc7/ape/robot-recolector/index.html",
+}, {
+  slug: "ape-ascensor-01",
+  titulo: "El ascensor inteligente",
+  descripcion: "Construí programas para recorrer un edificio y responder a distintos pisos solicitados.",
+  url: "2026/cc7/ape/ascensor/index.html",
+}, {
+  slug: "ape-tanque-01",
+  titulo: "El tanque automático",
+  descripcion: "Construí un programa para controlar el llenado de un tanque.",
+  url: "2026/cc7/ape/tanque/index.html",
+}];
+
 let mostrarTodasLasActividades = false;
 let estadosJuegos = new Map();
 
@@ -86,6 +108,7 @@ document.addEventListener("DOMContentLoaded", () => {
   prepararBotonAlgoritmos();
   renderizarAlgoritmos();
   renderizarBloques();
+  renderizarAPE();
   controlarDisponibilidadJuegos();
 });
 
@@ -211,8 +234,81 @@ function crearTarjetaActividad(actividad) {
   return tarjeta;
 }
 
+function renderizarAPE() {
+  const contenedor = document.querySelector("#apeGrid");
+  if (!contenedor) return;
+  contenedor.replaceChildren();
+  for (const actividad of actividadesAPE) {
+    const tarjeta = crearTarjetaActividad(actividad);
+    tarjeta.classList.remove("card-algoritmos");
+    tarjeta.classList.add("card-programacion");
+    const estado = estadosJuegos.get(actividad.slug);
+    if (!estado || estado.visible_en_hub !== false) contenedor.appendChild(tarjeta);
+    if (!estado) bloquearTarjeta(tarjeta, tarjeta.querySelector("a.btn"), tarjeta.querySelector(".estado-juego"), "Verificando disponibilidad...");
+  }
+  aplicarEstadosGuardados();
+
+  // El acceso de revisión existe solo en el equipo local y no representa
+  // una habilitación ni una entrega en la plataforma.
+  if (["localhost", "127.0.0.1", "::1", "[::1]"].includes(location.hostname)) {
+    const revision = document.createElement("article");
+    revision.className = "card card-programacion";
+    const titulo = document.createElement("h3");
+    titulo.textContent = "El desafío de los bidones";
+    const nota = document.createElement("p");
+    nota.textContent = "Vista previa local para revisión docente. Las entregas aún no se envían al docente.";
+    const enlace = document.createElement("a");
+    enlace.className = "btn";
+    enlace.href = actividadesAPE[0].url;
+    enlace.textContent = "Abrir vista previa local";
+    revision.append(titulo, nota, enlace);
+    const integrado = document.createElement("a");
+    integrado.className = "btn";
+    integrado.href = `${actividadesAPE[0].url}?integrado=1`;
+    integrado.textContent = "Probar circuito integrado local";
+    revision.append(integrado);
+    const robot = document.createElement("article");
+    robot.className = "card card-programacion";
+    const tituloRobot = document.createElement("h3");
+    tituloRobot.textContent = "El robot recolector";
+    const notaRobot = document.createElement("p");
+    notaRobot.textContent = "Vista previa local para revisi\u00f3n docente. Las entregas todav\u00eda no est\u00e1n disponibles.";
+    const enlaceRobot = document.createElement("a");
+    enlaceRobot.className = "btn";
+    enlaceRobot.href = "2026/cc7/ape/robot-recolector/index.html";
+    enlaceRobot.textContent = "Abrir vista previa local";
+    robot.append(tituloRobot, notaRobot, enlaceRobot);
+    const integradoRobot = document.createElement("a"); integradoRobot.className = "btn"; integradoRobot.href = `${enlaceRobot.href}?integrado=1`; integradoRobot.textContent = "Probar circuito integrado local"; robot.append(integradoRobot);
+    const ascensor = document.createElement("article");
+    ascensor.className = "card card-programacion";
+    const tituloAscensor = document.createElement("h3");
+    tituloAscensor.textContent = "El ascensor inteligente";
+    const notaAscensor = document.createElement("p");
+    notaAscensor.textContent = "Vista previa local para revisi\u00f3n docente. Las entregas todav\u00eda no est\u00e1n disponibles.";
+    const enlaceAscensor = document.createElement("a");
+    enlaceAscensor.className = "btn";
+    enlaceAscensor.href = "2026/cc7/ape/ascensor/index.html";
+    enlaceAscensor.textContent = "Abrir vista previa local";
+    ascensor.append(tituloAscensor, notaAscensor, enlaceAscensor);
+    const integradoAscensor = document.createElement("a"); integradoAscensor.className = "btn"; integradoAscensor.href = `${enlaceAscensor.href}?integrado=1`; integradoAscensor.textContent = "Probar circuito integrado local"; ascensor.append(integradoAscensor);
+    const tanque = document.createElement("article");
+    tanque.className = "card card-programacion";
+    const tituloTanque = document.createElement("h3");
+    tituloTanque.textContent = "El tanque automático";
+    const notaTanque = document.createElement("p");
+    notaTanque.textContent = "Vista previa local para revisión docente. Las entregas todavía no están disponibles.";
+    const enlaceTanque = document.createElement("a");
+    enlaceTanque.className = "btn";
+    enlaceTanque.href = "2026/cc7/ape/tanque/index.html";
+    enlaceTanque.textContent = "Abrir vista previa local";
+    tanque.append(tituloTanque, notaTanque, enlaceTanque);
+    const integradoTanque = document.createElement("a"); integradoTanque.className = "btn"; integradoTanque.href = `${enlaceTanque.href}?integrado=1`; integradoTanque.textContent = "Probar circuito integrado local"; tanque.append(integradoTanque);
+    contenedor.replaceChildren(revision, robot, ascensor, tanque);
+  }
+}
+
 async function controlarDisponibilidadJuegos() {
-  const juegos = [...actividadesAlgoritmos, ...actividadesBloques].filter(
+  const juegos = [...actividadesAlgoritmos, ...actividadesBloques, ...actividadesAPE].filter(
     (actividad) => actividad.slug && !actividad.proxima,
   );
 
@@ -243,6 +339,7 @@ async function controlarDisponibilidadJuegos() {
 
   renderizarAlgoritmos();
   renderizarBloques();
+  renderizarAPE();
 }
 
 function aplicarEstadosGuardados() {
@@ -271,6 +368,10 @@ function aplicarEstadosGuardados() {
       continue;
     }
 
+    if (slug.startsWith("ape-")) {
+      const actividad = actividadesAPE.find((item) => item.slug === slug);
+      if (actividad) boton.href = `${actividad.url}?integrado=1`;
+    }
     habilitarTarjeta(boton, estado, juego.max_intentos_por_estudiante);
   }
 }

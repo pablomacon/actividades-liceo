@@ -768,3 +768,33 @@ select:focus {
     width: 100%;
   }
 }
+#seccionAPE input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  margin: 0 0.4rem 0 0;
+  vertical-align: middle;
+}
+
+#seccionAPE .tabla-contenedor table {
+  width: 100%;
+  min-width: 820px;
+  border-collapse: collapse;
+}
+
+#seccionAPE th, #seccionAPE td {
+  padding: 0.65rem;
+  text-align: left;
+  border-bottom: 1px solid #dce3e8;
+}
+
+#seccionAPE #ape-seleccion-labs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+}
+
+#seccionAPE #ape-seleccion-labs label, #seccionAPE .ape-seleccion {
+  display: inline-flex;
+  align-items: center;
+  width: auto;
+}

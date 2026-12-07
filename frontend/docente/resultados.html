@@ -158,6 +158,21 @@
           </div>
         </section>
 
+        <section class="panel-section" id="seccionAPE" aria-labelledby="titulo-ape">
+          <h2 id="titulo-ape">APE — Diciembre 2026</h2>
+          <p>La actividad también debe estar abierta para el grupo. La selección de nombre no verifica la identidad; se requiere supervisión presencial.</p>
+          <label>Grupo <select id="ape-grupo-docente"><option value="">Seleccioná un grupo</option></select></label>
+          <button class="btn" id="ape-actualizar" type="button">Actualizar</button>
+          <p id="ape-mensaje" role="status"></p>
+          <div class="tabla-contenedor"><table><thead id="ape-encabezado"></thead><tbody id="ape-matriz"></tbody></table></div>
+          <p>Seleccioná estudiantes y laboratorios para una acción múltiple.</p>
+          <label class="ape-seleccion"><input type="checkbox" id="ape-todos-labs"> Seleccionar los cuatro laboratorios</label>
+          <div id="ape-seleccion-labs"></div>
+          <button class="btn" data-ape-accion="habilitar">Habilitar</button>
+          <button class="btn" data-ape-accion="deshabilitar">Deshabilitar</button>
+          <button class="btn" data-ape-accion="entrega_adicional">Autorizar una entrega adicional</button>
+          <h3>Entregas APE</h3><div id="ape-entregas"></div>
+        </section>
         <!-- RESULTADOS -->
         <section class="panel-section">
           <div class="section-header">
@@ -241,6 +256,7 @@
 
     <script src="./docente-auth.js"></script>
     <script src="./resultados.js"></script>
+    <script src="./ape.js"></script>
 
     <script>
       iniciarPanelProtegido();
