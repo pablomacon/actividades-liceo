@@ -22,3 +22,17 @@ test('registra ejecución en curso sin inventar el caso ausente',()=>{const o={a
 test('rechaza identidad declarada inconsistente',()=>{assert.throws(()=>api.crearEntrega({entrega_id:'6f628976-ec39-4e52-95da-883038000aa3',contexto_declarado:{grupo_id:9},original:{actividad:'ape-tanque-01',version:2}},contexto),/inconsistente/);});
 test('acepta bucles sin terminar como evidencia de error',()=>{const algoritmo=[{tipo:'mientras',condicion:'libre',cuerpo:[]}];const r=robot.ejecutar(algoritmo,'4A');const v=entrega({actividad:'ape-robot-01',version:3,etapas:{4:{ejecuciones:[{algoritmo,resultado:r}]}}}).verificado_servidor.resultados[4].ejecuciones[0];assert.equal(v.estado,'limite_tecnico');assert.equal(v.resultado.exito,false);});
 test('valida caso propio de ascensor y rechaza escenarios de otra etapa',()=>{const algoritmo=[];const resultado=ascensor.ejecutar(algoritmo,'5PROPIO',{inicial:3,destino:4});const v=entrega({actividad:'ape-ascensor-01',version:1,etapas:{5:{ejecuciones:[{algoritmo,resultado}]}}}).verificado_servidor.resultados[5];assert.equal(v.ejecuciones[0].resultado.inicial.destino,4);assert.equal(v.misma_version_comprobada,false);assert.throws(()=>entrega({actividad:'ape-ascensor-01',version:1,etapas:{3:{ejecuciones:[{algoritmo,resultado:{caso:'2A'}}]}}}),/incompatible/);});
+
+test('robot admite hasta 150 ejecuciones entre los cuatro desafios y conserva el limite de los demas',()=>{
+ const etapas={};
+ for(let i=1;i<=4;i++){const algoritmo=[];const resultado=robot.ejecutar(algoritmo,`${i}A`);etapas[i]={ejecuciones:Array.from({length:i===4?31:33},()=>({algoritmo,resultado}))};}
+ const original={actividad:'ape-robot-01',version:3,etapas};
+ let resultados=entrega(original).verificado_servidor.resultados;
+ assert.equal(Object.values(resultados).reduce((n,e)=>n+e.ejecuciones.length,0),130);
+ etapas[4].ejecuciones.push(...Array.from({length:20},()=>etapas[4].ejecuciones[0]));
+ resultados=entrega(original).verificado_servidor.resultados;
+ assert.equal(Object.values(resultados).reduce((n,e)=>n+e.ejecuciones.length,0),150);
+ etapas[1].ejecuciones.push(etapas[1].ejecuciones[0]);assert.throws(()=>entrega(original),/excesivas/);
+ const e={algoritmo:[],resultado:tanque.ejecutar([],'A')};
+ assert.throws(()=>entrega({actividad:'ape-tanque-01',version:2,ejecuciones:Array(101).fill(e)}),/excesivas/);
+});
