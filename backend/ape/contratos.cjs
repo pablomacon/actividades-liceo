@@ -7,7 +7,7 @@ const robot = require('./motores/robot.cjs');
 const ascensor = require('./motores/ascensor.cjs');
 const tanque = require('./motores/tanque.cjs');
 const estructura = require('./estructura.cjs');
-const LIMITES = Object.freeze({ bytes: 2_000_000, profundidad: 60, texto: 20_000, nodos: 100_000, ejecuciones: 100, bloques: 300, profundidad_ast: 20, estados_por_ejecucion: 5001, casos_personalizados: 100, operaciones_totales: 500100 });
+const LIMITES = Object.freeze({ bytes: 2_000_000, profundidad: 60, texto: 20_000, nodos: 100_000, ejecuciones: 100, ejecuciones_robot: 150, bloques: 300, profundidad_ast: 20, estados_por_ejecucion: 5001, casos_personalizados: 100, operaciones_totales: 500100 });
 const VERSION = '5c1b-1';
 const soportados = Object.freeze({'ape-bidones-01':3, 'ape-robot-01':3, 'ape-ascensor-01':1, 'ape-tanque-01':2});
 const objeto = x => x !== null && typeof x === 'object' && !Array.isArray(x);
@@ -67,7 +67,7 @@ function verificarBloques(o,slug){
   for(const [etapa,valor] of Object.entries(etapas)){
     const max=slug==='ape-robot-01'?4:slug==='ape-ascensor-01'?5:1;
     if(!/^[1-5]$/.test(etapa)||Number(etapa)>max||!objeto(valor))fallo('Etapa inválida');
-    const lista=valor.ejecuciones??[];if(!Array.isArray(lista)||(total+=lista.length)>LIMITES.ejecuciones)fallo('Ejecuciones inválidas o excesivas');
+    const lista=valor.ejecuciones??[];if(!Array.isArray(lista)||(total+=lista.length)>(slug==='ape-robot-01'?LIMITES.ejecuciones_robot:LIMITES.ejecuciones))fallo('Ejecuciones inválidas o excesivas');
     const comprobar=e=>estructura.validar(e,slug,Number(etapa),LIMITES);
     if(valor.primera_version!=null)comprobar(valor.primera_version);
     const resultados=lista.map(e=>{if(!objeto(e)||!objeto(e.resultado))fallo('Ejecución inválida');const validacion=comprobar(e.algoritmo);if(validacion.incompleto)return {id:e.id??null,estado:'no_ejecutable',motivo:'Algoritmo incompleto'};const clave=slug==='ape-robot-01'?e.resultado.escenario:e.resultado.caso;
